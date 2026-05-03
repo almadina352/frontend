@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evaluasi Dealer Elektronik</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --success: #43e97b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      padding: 2.5rem 3rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: linear-gradient(180deg, rgba(108,99,255,0.06) 0%, transparent 100%);
+    }
+
+    .logo-dot {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header span { color: var(--accent); }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero h2 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+    .card:nth-child(4) { animation-delay: 0.3s; }
+
+    .card-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    select {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b80' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+    }
+
+    select:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .result-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .dealer-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .dealer-chip:hover { border-color: var(--accent); }
+
+    .dealer-name { font-weight: 500; }
+
+    .dealer-price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--success);
+      font-size: 1rem;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    .tag-loading {
+      background: rgba(108,99,255,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.2);
+    }
+
+    .tag-error {
+      background: rgba(255,101,132,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(255,101,132,0.2);
+    }
+
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid rgba(108,99,255,0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .product-info {
+      padding: 0.85rem 1.1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .product-info strong { color: var(--text); display: block; font-size: 1rem; margin-bottom: 0.2rem; }
+
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-dot"></div>
+    <h1>Dealer <span>Eval</span></h1>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h2>Evaluasi <em>Harga Dealer</em><br/>Elektronik</h2>
+      <p>Bandingkan harga dari berbagai dealer untuk produk pilihan Anda.</p>
+    </div>
+
+    <!-- Step 1: Pilih Produk -->
+    <div class="card">
+      <div class="card-label">01 — Pilih Produk</div>
+      <select id="productSelect" onchange="onProductChange()">
+        <option value="">— Memuat produk... —</option>
+      </select>
+      <div id="productInfo"></div>
+    </div>
+
+    <!-- Step 2: Pilih Dealer -->
+    <div class="card">
+      <div class="card-label">02 — Pilih Dealer</div>
+      <select id="dealerSelect" disabled onchange="onDealerChange()">
+        <option value="">— Pilih produk dahulu —</option>
+      </select>
+    </div>
+
+    <!-- Step 3: Hasil Harga -->
+    <div class="card">
+      <div class="card-label">03 — Informasi Harga</div>
+      <div id="priceResult" class="empty-state">Pilih produk dan dealer untuk melihat harga.</div>
+    </div>
+  </main>
+
+  <footer>Dealer Evaluation System &mdash; Microservice Architecture</footer>
+
+  <script>
+    // =============================================
+    // GANTI URL INI SETELAH DEPLOY
+    // =============================================
+    const PRODUCT_API = "https://YOUR-PRODUCT-SERVICE-URL";
+    const DEALER_API  = "https://YOUR-DEALER-SERVICE-URL";
+    // =============================================
+
+    const formatRupiah = (n) =>
+      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+    async function loadProducts() {
+      const sel = document.getElementById("productSelect");
+      try {
+        const res = await fetch(`${PRODUCT_API}/products`);
+        const products = await res.json();
+        sel.innerHTML = '<option value="">— Pilih Produk —</option>';
+        products.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.dataset.spec = p.spec;
+          opt.dataset.brand = p.brand;
+          opt.dataset.category = p.category;
+          opt.textContent = `${p.name} (${p.category})`;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        sel.innerHTML = '<option value="">⚠ Gagal memuat produk</option>';
+      }
+    }
+
+    async function onProductChange() {
+      const sel = document.getElementById("productSelect");
+      const dealerSel = document.getElementById("dealerSelect");
+      const infoDiv = document.getElementById("productInfo");
+      const priceDiv = document.getElementById("priceResult");
+
+      priceDiv.innerHTML = '<div class="empty-state">Pilih dealer untuk melihat harga.</div>';
+      dealerSel.innerHTML = '<option value="">— Memuat dealer... —</option>';
+      dealerSel.disabled = true;
+      infoDiv.innerHTML = "";
+
+      const productId = sel.value;
+      if (!productId) return;
+
+      // Show product info
+      const opt = sel.options[sel.selectedIndex];
+      infoDiv.innerHTML = `<div class="product-info" style="margin-top:1rem">
+        <strong>${opt.textContent}</strong>
+        ${opt.dataset.brand} &bull; ${opt.dataset.spec}
+      </div>`;
+
+      try {
+        const res = await fetch(`${DEALER_API}/dealers/product/${productId}`);
+        const dealers = await res.json();
+        dealerSel.innerHTML = '<option value="all">— Semua Dealer —</option>';
+        dealers.forEach(d => {
+          const opt = document.createElement("option");
+          opt.value = d.dealerId;
+          opt.textContent = d.dealerName;
+          dealerSel.appendChild(opt);
+        });
+        dealerSel.disabled = false;
+        // Auto-trigger all dealers view
+        dealerSel.value = "all";
+        onDealerChange();
+      } catch (e) {
+        dealerSel.innerHTML = '<option value="">⚠ Gagal memuat dealer</option>';
+      }
+    }
+
+    async function onDealerChange() {
+      const productId = document.getElementById("productSelect").value;
+      const dealerVal = document.getElementById("dealerSelect").value;
+      const priceDiv = document.getElementById("priceResult");
+
+      if (!productId || !dealerVal) {
+        priceDiv.innerHTML = '<div class="empty-state">Pilih dealer untuk melihat harga.</div>';
+        return;
+      }
+
+      priceDiv.innerHTML = `<div class="status-tag tag-loading"><div class="spinner"></div> Memuat harga...</div>`;
+
+      try {
+        if (dealerVal === "all") {
+          const res = await fetch(`${DEALER_API}/prices/product/${productId}`);
+          const prices = await res.json();
+          if (!Array.isArray(prices) || prices.length === 0) {
+            priceDiv.innerHTML = '<div class="empty-state">Tidak ada data harga.</div>';
+            return;
+          }
+          const sorted = [...prices].sort((a, b) => a.price - b.price);
+          priceDiv.innerHTML = `<div class="result-grid">${sorted.map((p, i) => `
+            <div class="dealer-chip" style="animation-delay:${i*0.05}s">
+              <span class="dealer-name">${p.dealerName}</span>
+              <span class="dealer-price">${formatRupiah(p.price)}</span>
+            </div>`).join('')}</div>`;
+        } else {
+          const res = await fetch(`${DEALER_API}/price/product/${productId}/dealer/${dealerVal}`);
+          const data = await res.json();
+          priceDiv.innerHTML = `<div class="dealer-chip">
+            <span class="dealer-name">${data.dealerName}</span>
+            <span class="dealer-price">${formatRupiah(data.price)}</span>
+          </div>`;
+        }
+      } catch (e) {
+        priceDiv.innerHTML = `<div class="status-tag tag-error">⚠ Gagal memuat harga</div>`;
+      }
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
